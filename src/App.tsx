@@ -30,14 +30,14 @@ export const App: React.FC = () => {
       const icoLink = document.createElement("link");
       icoLink.rel = "icon";
       icoLink.type = "image/x-icon";
-      icoLink.href = `/favicon.ico?v=3`;
+      icoLink.href = `/favicon.ico?v=4`;
       document.head.appendChild(icoLink);
 
       const pngLink = document.createElement("link");
       pngLink.rel = "icon";
       pngLink.type = "image/png";
       pngLink.setAttribute("sizes", "32x32");
-      pngLink.href = `/favicon.png?v=3`;
+      pngLink.href = `/favicon.png?v=4`;
       document.head.appendChild(pngLink);
     } catch {
       // Ignored in non-browser env
@@ -89,7 +89,7 @@ export const App: React.FC = () => {
         if (data.is_active && !data.is_suspended && !isProfileExpired(data)) {
           recordProfileVisit(data.id);
           // Set document title dynamically
-          document.title = `${data.business_name} | Mport`;
+          document.title = `${data.business_name} | M'pose`;
         }
       }
       setLoading(false);

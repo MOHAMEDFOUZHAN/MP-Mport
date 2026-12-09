@@ -105,7 +105,7 @@ export const PublicProfileView: React.FC<PublicProfileViewProps> = ({ profile })
         ? `ADR;TYPE=WORK;CHARSET=UTF-8:;;${profile.address};;;;`
         : "",
       `URL:${window.location.href}`,
-      "NOTE;CHARSET=UTF-8:Powered by Mport",
+      "NOTE;CHARSET=UTF-8:Powered by M'pose",
       "END:VCARD",
     ]
       .filter(Boolean)
@@ -794,7 +794,7 @@ export const PublicProfileView: React.FC<PublicProfileViewProps> = ({ profile })
       <footer className="scanner-footer">
         <div className="scanner-attribution">
           <span className="attr-powered">Powered by </span>
-          <span className="attr-maple-pro">Mport</span>
+          <span className="attr-maple-pro">M'pose</span>
         </div>
         <p className="attr-tagline">One QR. Everything Connected.</p>
       </footer>
