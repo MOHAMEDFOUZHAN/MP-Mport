@@ -125514,9 +125514,9 @@ break
 case 7:$.jR=o
 s=8
 break
-case 9:$.jR="https://mport-five.vercel.app"
+case 9:$.jR="https://mpose-five.vercel.app"
 s=10
-return A.f(n.f1("String","public_web_base_url","https://mport-five.vercel.app"),$async$x8)
+return A.f(n.f1("String","public_web_base_url","https://mpose-five.vercel.app"),$async$x8)
 case 10:case 8:return A.o(null,r)}})
 return A.p($async$x8,r)},
 JV(a){return this.aOT(a)},
@@ -148070,7 +148070,7 @@ return A.a([A.a([0.41233895,0.35762064,0.18051042],s),A.a([0.2126,0.7152,0.0722]
 $.b6l=function(){var s=t.n
 return A.a([A.a([3.2413774792388685,-1.5376652402851851,-0.49885366846268053],s),A.a([-0.9691452513005321,1.8758853451067872,0.04156585616912061],s),A.a([0.05562093689691305,-0.20395524564742123,1.0571799111220335],s)],t.zg)}()
 $.zl=A.a([95.047,100,108.883],t.n)
-$.jR="https://mport-five.vercel.app"
+$.jR="https://mpose-five.vercel.app"
 $.b61="http://127.0.0.1:5000"
 $.AV="1.0.0"
 $.Jt=1
