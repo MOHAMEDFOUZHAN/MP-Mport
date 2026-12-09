@@ -1,0 +1,20 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Run every 3 days at 06:00 UTC to prevent Supabase Free Tier 7-day auto-pause
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API (1-row query)
+        run: |
+          curl -sS -f \
+            "https://toyeaxsrleefnfrznnry.supabase.co/rest/v1/qr_profiles?select=id&limit=1" \
+            -H "apikey: sb_publishable_t7_img-D7_CD7niRcBsS7g_zj2UEyxL" \
+            -H "Authorization: Bearer sb_publishable_t7_img-D7_CD7niRcBsS7g_zj2UEyxL"
+          echo ""
+          echo "Supabase keep-alive ping succeeded!"
