@@ -240,7 +240,15 @@ export const PublicProfileView: React.FC<PublicProfileViewProps> = ({ profile })
         <img
           src={customLogo}
           alt={link.title || "Link logo"}
-          className="w-5 h-5 object-contain rounded"
+          style={{
+            width: "28px",
+            height: "28px",
+            maxWidth: "100%",
+            maxHeight: "100%",
+            objectFit: "contain",
+            borderRadius: "6px",
+            display: "block",
+          }}
           onError={(e) => {
             (e.target as HTMLElement).style.display = "none";
           }}
