@@ -22,8 +22,8 @@ export function getCachedProfile(slug: string): QRProfile | null {
     const raw = sessionStorage.getItem(`${CACHE_PREFIX}${cleanSlug}`);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    // 10-minute cache TTL
-    if (parsed.timestamp && Date.now() - parsed.timestamp < 10 * 60 * 1000) {
+    // 60-second cache TTL so admin edits reflect quickly
+    if (parsed.timestamp && Date.now() - parsed.timestamp < 60 * 1000) {
       return parsed.profile as QRProfile;
     }
   } catch {
@@ -49,19 +49,49 @@ export async function fetchProfileBySlug(slug: string): Promise<QRProfile | null
   if (!cleanSlug) return null;
 
   try {
-    // 1. Fetch the QR profile
-    const { data: profileData, error: profileErr } = await supabase
-      .from("qr_profiles")
-      .select("*")
-      .eq("slug", cleanSlug)
-      .maybeSingle();
+    let profileData: any = null;
+    let linksData: any[] = [];
 
-    if (profileErr || !profileData) {
-      console.warn("Profile fetch result:", profileErr?.message || "Not found");
-      return null;
+    // 1. Fast path: Vercel Edge-cached single-roundtrip endpoint
+    try {
+      const edgeRes = await fetch(`/api/profile?slug=${encodeURIComponent(cleanSlug)}`);
+      if (edgeRes.ok) {
+        const payload = await edgeRes.json();
+        if (payload?.profile) {
+          profileData = payload.profile;
+          linksData = Array.isArray(payload.links) ? payload.links : [];
+        }
+      } else if (edgeRes.status === 404) {
+        return null;
+      }
+    } catch {
+      // Fall back to direct Supabase query (e.g. local vite dev)
     }
 
-    // 2. Parse theme_config JSON if string or object
+    // 2. Fallback: Direct Supabase REST query
+    if (!profileData) {
+      const { data: supaProfile, error: profileErr } = await supabase
+        .from("qr_profiles")
+        .select("*")
+        .eq("slug", cleanSlug)
+        .maybeSingle();
+
+      if (profileErr || !supaProfile) {
+        console.warn("Profile fetch result:", profileErr?.message || "Not found");
+        return null;
+      }
+      profileData = supaProfile;
+
+      const { data: supaLinks } = await supabase
+        .from("profile_links")
+        .select("*")
+        .eq("profile_id", profileData.id)
+        .eq("is_enabled", true)
+        .order("display_order", { ascending: true });
+      linksData = supaLinks || [];
+    }
+
+    // 3. Parse theme_config JSON if string or object
     let themeConfig = profileData.theme_config || {};
     if (typeof themeConfig === "string") {
       try {
@@ -70,14 +100,6 @@ export async function fetchProfileBySlug(slug: string): Promise<QRProfile | null
         themeConfig = {};
       }
     }
-
-    // 3. Fetch active links for this profile
-    const { data: linksData } = await supabase
-      .from("profile_links")
-      .select("*")
-      .eq("profile_id", profileData.id)
-      .eq("is_enabled", true)
-      .order("display_order", { ascending: true });
 
     const rawLinks = (linksData || []).map((l: any) => {
       let extra = l.extra_data || {};
