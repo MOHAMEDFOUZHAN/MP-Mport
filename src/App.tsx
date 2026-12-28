@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import { QRProfile } from "./types";
 import { fetchProfileBySlug, getCachedProfile, recordProfileVisit } from "./supabase";
 import { PublicProfileView } from "./components/PublicProfileView";
@@ -136,6 +137,7 @@ export const App: React.FC = () => {
       ) : (
         <PublicProfileView profile={profile} />
       )}
+      <Analytics />
     </div>
   );
 };
