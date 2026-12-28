@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { QRProfile } from "./types";
 import { fetchProfileBySlug, getCachedProfile, recordProfileVisit } from "./supabase";
 import { PublicProfileView } from "./components/PublicProfileView";
@@ -20,6 +20,7 @@ export const App: React.FC = () => {
   const [slug, setSlug] = useState<string>("");
   const [profile, setProfile] = useState<QRProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const visitTrackedRef = useRef<string | null>(null);
 
   useEffect(() => {
     // Dynamic favicon cache-buster to ensure Mport emblem is active
@@ -87,7 +88,10 @@ export const App: React.FC = () => {
       if (data) {
         setProfile(data);
         if (data.is_active && !data.is_suspended && !isProfileExpired(data)) {
-          recordProfileVisit(data.id);
+          if (visitTrackedRef.current !== data.id) {
+            visitTrackedRef.current = data.id;
+            recordProfileVisit(data.id);
+          }
           // Set document title dynamically
           document.title = `${data.business_name} | M'pose`;
         }

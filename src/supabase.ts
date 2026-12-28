@@ -172,35 +172,46 @@ export function getOrCreateVisitorId(): string {
   }
 }
 
-export async function recordProfileVisit(profileId: string) {
+async function sendAnalyticsEvent(payload: Record<string, any>) {
   try {
-    const visitorId = getOrCreateVisitorId();
-    await supabase.from("analytics_events").insert({
-      profile_id: profileId,
-      event_type: "profile_visit",
-      visitor_ip_hash: visitorId,
-      device_type: /Mobile|Android|iPhone|iPad/i.test(navigator.userAgent) ? "mobile" : "desktop",
-      user_agent: navigator.userAgent.substring(0, 250),
-      referer: document.referrer.substring(0, 250) || "direct_qr",
+    await fetch(`${SUPABASE_URL}/rest/v1/analytics_events`, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify(payload),
     });
   } catch {
     // Non-blocking
   }
 }
 
+export async function recordProfileVisit(profileId: string) {
+  const visitorId = getOrCreateVisitorId();
+  await sendAnalyticsEvent({
+    profile_id: profileId,
+    event_type: "profile_visit",
+    visitor_ip_hash: visitorId,
+    device_type: /Mobile|Android|iPhone|iPad/i.test(navigator.userAgent) ? "mobile" : "desktop",
+    user_agent: navigator.userAgent.substring(0, 250),
+    referer: document.referrer.substring(0, 250) || "direct_qr",
+  });
+}
+
 export async function recordLinkClick(profileId: string, linkId: string) {
-  try {
-    const visitorId = getOrCreateVisitorId();
-    await supabase.from("analytics_events").insert({
-      profile_id: profileId,
-      link_id: linkId,
-      event_type: "link_click",
-      visitor_ip_hash: visitorId,
-      device_type: /Mobile|Android|iPhone|iPad/i.test(navigator.userAgent) ? "mobile" : "desktop",
-      user_agent: navigator.userAgent.substring(0, 250),
-    });
-  } catch {
-    // Non-blocking
-  }
+  const visitorId = getOrCreateVisitorId();
+  await sendAnalyticsEvent({
+    profile_id: profileId,
+    link_id: linkId,
+    event_type: "link_click",
+    visitor_ip_hash: visitorId,
+    device_type: /Mobile|Android|iPhone|iPad/i.test(navigator.userAgent) ? "mobile" : "desktop",
+    user_agent: navigator.userAgent.substring(0, 250),
+    referer: window.location.pathname.substring(0, 250),
+  });
 }
 
